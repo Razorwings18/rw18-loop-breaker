@@ -5,7 +5,7 @@ and asks the user whether to break them.
 
 ## How it works
 
-1. The server part subscribes to `execute.after` tool hooks for every agent and
+1. The server part subscribes to `execute.before` tool hooks for every agent and
    subagent (`sessionID` + `agent`).
 2. For each call, a canonical signature is recorded: the tool name plus its
    arguments (object keys sorted recursively, arrays kept in order).

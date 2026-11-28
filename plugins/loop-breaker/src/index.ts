@@ -127,7 +127,11 @@ export default Plugin.define({
       },
     })
 
-    await ctx.tool.hook("execute.after", (event) => {
+    // Detect in execute.before (not execute.after): the host awaits execute.before inline
+    // before each tool call runs, so detection happens synchronously with actual calls and
+    // fast Read loops surface immediately instead of lagging several calls behind.
+    await ctx.tool.hook("execute.before", (event) => {
+      try {
       const key = `${event.sessionID}::${event.agent}`
       const sig = signatureOf(event.tool, event.input)
       let list = history.get(key)
@@ -165,6 +169,9 @@ export default Plugin.define({
           .emit("loopDetected", { sessionID: event.sessionID, agent: event.agent, repeats, unit: unitEntries })
           .catch((error) => console.warn("loop-breaker: failed to emit loopDetected", error))
         break
+      }
+      } catch (error) {
+        console.warn("loop-breaker: detection failed for session " + event.sessionID, error)
       }
     })
 
