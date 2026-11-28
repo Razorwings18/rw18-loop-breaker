@@ -27,6 +27,19 @@ function unitOf(history: string[], k: number): string | null {
   return tail.join("\u0001")
 }
 
+// Rotate a block to its lexicographically smallest rotation so a repeating pattern
+// reports the same unit regardless of where in the cycle detection fires (e.g. ABAB
+// -> "A\u0001B" no matter the phase). Used for dedupe only; repeat counting uses the raw block.
+function canonicalUnit(block: string[]): string {
+  const parts = block.slice()
+  let best = parts.join("\u0001")
+  for (let r = 1; r < parts.length; r++) {
+    const rot = parts.slice(r).concat(parts.slice(0, r)).join("\u0001")
+    if (rot < best) best = rot
+  }
+  return best
+}
+
 function repeatsInSuffix(history: string[], unitSig: string, k: number): number {
   let count = 0
   let i = history.length
@@ -104,6 +117,12 @@ export default Plugin.define({
           console.warn(`loop-breaker: interrupt message failed for session ${sessionID}`, error)
         }
 
+        // Reset detection state for this agent so a fresh loop starting after the
+        // break is detected again instead of being suppressed by lastNotified.
+        const resetKey = sessionID + '::' + agent
+        history.delete(resetKey)
+        lastNotified.delete(resetKey)
+
         return { ok: true }
       },
     })
@@ -119,13 +138,16 @@ export default Plugin.define({
       list.push(sig)
       if (list.length > historySize) list.splice(0, list.length - historySize)
 
-      for (let k = Math.min(maxUnit, list.length); k >= 1; k--) {
+      // Ascending: report the smallest pattern length that already has at least
+      // repeatCount repetitions in the suffix. This keeps one emission per loop and
+      // makes the reported unit minimal.
+      for (let k = 1; k <= Math.min(maxUnit, list.length); k++) {
         const unit = unitOf(list, k)
         if (unit === null) continue
         const repeats = repeatsInSuffix(list, unit, k)
         if (repeats < repeatCount) continue
 
-        const notifyKey = `${key}::${unit}`
+        const notifyKey = `${key}::${canonicalUnit(list.slice(-k))}`
         if (lastNotified.get(key) === notifyKey) continue
         lastNotified.set(key, notifyKey)
 
