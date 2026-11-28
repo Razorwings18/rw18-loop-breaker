@@ -1,0 +1,29 @@
+{
+    "name":  "loop-breaker",
+    "version":  "0.1.0",
+    "type":  "module",
+    "private":  true,
+    "exports":  {
+                    ".":  "./src/index.ts",
+                    "./rpc":  "./src/rpc.ts",
+                    "./gui-experimental":  "./dist/gui-experimental.cjs"
+                },
+    "files":  [
+                  "src",
+                  "dist"
+              ],
+    "dependencies":  {
+                         "@opencode/plugin":  "latest"
+                     },
+    "devDependencies":  {
+                            "solid-js":  "^1.9.0",
+                            "vite":  "^7.0.0",
+                            "vite-plugin-solid":  "^2.11.0",
+                            "electron":  "^34.0.0",
+                            "@types/node":  "^22.0.0"
+                        },
+    "scripts":  {
+                    "build":  "vite build",
+                    "build:watch":  "vite build --watch"
+                }
+}
