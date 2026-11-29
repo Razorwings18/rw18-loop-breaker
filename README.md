@@ -21,7 +21,7 @@ Requires **OpenCode v2 Desktop App** (v2 only — this plugin targets the OpenCo
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/Razorwings18/rw18-loop-breaker.git rw18-loop-breaker
+   git clone https://github.com/Razorwings18/rw18-loop-breaker rw18-loop-breaker
    ```
 2. Add the plugin to your global `opencode.json(c)` (see Configuration below), then restart OpenCode Desktop. The GUI bundle is committed in `plugins/loop-breaker/dist/` — no build step or dependency install is required.
 3. Verify it is loaded by telling an agent to call the exact same simple tool 40 times and watch for the agent to start compacting after a few tool calls.
