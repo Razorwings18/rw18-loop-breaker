@@ -5,6 +5,7 @@ interface Options {
   repeatCount?: number
   maxUnit?: number
   historySize?: number
+  auto?: boolean
 }
 
 function canonicalize(value: unknown): unknown {
@@ -59,13 +60,13 @@ export default Plugin.define({
     const repeatCount = typeof options.repeatCount === "number" && options.repeatCount >= 2 ? options.repeatCount : 3
     const maxUnit = typeof options.maxUnit === "number" && options.maxUnit >= 1 ? options.maxUnit : 8
     const historySize = typeof options.historySize === "number" && options.historySize >= 3 * maxUnit ? options.historySize : 64
+    // Auto mode (default): break the loop immediately without prompting the user.
+    const auto = typeof options.auto === "boolean" ? options.auto : true
 
     const history = new Map<string, string[]>()
     const lastNotified = new Map<string, string>()
 
-    const registration = await ctx.rpc.register(LoopBreaker, {
-      breakLoop: async (input) => {
-        const { sessionID, agent } = input as { sessionID: string; agent: string }
+    const doBreakLoop = async (sessionID: string, agent: string) => {
 
         // Detect whether this is a subagent session and find its calling agent.
         let isSubagent = false
@@ -123,6 +124,12 @@ export default Plugin.define({
         history.delete(resetKey)
         lastNotified.delete(resetKey)
 
+    }
+
+    const registration = await ctx.rpc.register(LoopBreaker, {
+      breakLoop: async (input) => {
+        const { sessionID, agent } = input as { sessionID: string; agent: string }
+        await doBreakLoop(sessionID, agent)
         return { ok: true }
       },
     })
@@ -165,9 +172,14 @@ export default Plugin.define({
           }
         })
 
-        void registration.events
-          .emit("loopDetected", { sessionID: event.sessionID, agent: event.agent, repeats, unit: unitEntries })
-          .catch((error) => console.warn("loop-breaker: failed to emit loopDetected", error))
+        if (auto) {
+          // Auto mode (default): break the loop immediately without prompting the user.
+          void doBreakLoop(event.sessionID, event.agent).catch((error) => console.warn("loop-breaker: auto breakLoop failed", error))
+        } else {
+          void registration.events
+            .emit("loopDetected", { sessionID: event.sessionID, agent: event.agent, repeats, unit: unitEntries })
+            .catch((error) => console.warn("loop-breaker: failed to emit loopDetected", error))
+        }
         break
       }
       } catch (error) {

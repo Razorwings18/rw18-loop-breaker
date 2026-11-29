@@ -1,7 +1,7 @@
 # loop-breaker
 
 An OpenCode v2 Desktop App plugin that detects exact tool-call repetition loops
-and asks the user whether to break them.
+and breaks them (automatically by default, or after a user confirmation when `auto: false`).
 
 ## How it works
 
@@ -15,11 +15,10 @@ and asks the user whether to break them.
    succession. A unique call in the middle breaks the count and the cycle
    restarts from that point.
 4. When a loop is detected (and a new one has not been reported for the same
-   suffix yet), the server emits a `loopDetected` RPC event.
-5. The GUI part subscribes and shows a dialog asking whether to break the loop
-   with a **Break tool calling loop** button. If the dialog cannot open (or is
-   dismissed), a persistent toast with a **Break loop** action is shown instead.
-6. On confirmation, the server queues `ctx.session.compact({ sessionID })` for the offending session, then interrupts it with `ctx.session.interrupt({ sessionID, resume: true })`. Interrupting with `resume: true` stops the looping turn and runs the queued manual compaction immediately (an un-resumed interrupt leaves the compaction parked in the inbox and never fires). The server waits for the session to become idle (up to 30s), then delivers the final message:
+   suffix yet):
+   - In auto mode (default, `auto: true`), the server breaks the loop immediately without prompting the user.
+   - Otherwise, the server emits a `loopDetected` RPC event and the GUI part shows a dialog asking whether to break the loop with a **Break tool calling loop** button. If the dialog cannot open (or is dismissed), a persistent toast with a **Break loop** action is shown instead.
+5. On confirmation (or immediately in auto mode), the server queues `ctx.session.compact({ sessionID })` for the offending session, then interrupts it with `ctx.session.interrupt({ sessionID, resume: true })`. Interrupting with `resume: true` stops the looping turn and runs the queued manual compaction immediately (an un-resumed interrupt leaves the compaction parked in the inbox and never fires). The server waits for the session to become idle (up to 30s), then delivers the final message:
    - Main/foreground sessions: the interrupt message:
      > You have been interrupted. Proceed with your tasks to accomplish your objectives.
    - Subagent sessions: the subagent is cancelled by the interrupt and cannot emit a specific final assistant message via the public API, so the server instead sends the marker `tool_loop_detected` into the calling agent's (parent) session. The calling agent should be told (in its initial prompt) that when it receives that marker from a subagent, to re-run the same session and have it continue its work.
@@ -34,7 +33,8 @@ and asks the user whether to break them.
       "options": {
         "repeatCount": 3,   // default; minimum 2
         "maxUnit": 8,       // default; max pattern length in tool calls
-        "historySize": 64   // default; per-agent call history retained
+        "historySize": 64,  // default; per-agent call history retained
+        "auto": true,       // default; true = break the loop immediately without prompting (false = show confirm dialog)
       }
     }
   ]
