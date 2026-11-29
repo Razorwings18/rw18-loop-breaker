@@ -21,7 +21,7 @@ Requires **OpenCode v2 Desktop App** (v2 only — this plugin targets the OpenCo
 
 1. Clone this repository:
    ```bash
-   git clone <your-repo-url> anti-tool-repeat
+   git clone https://github.com/Razorwings18/rw18-loop-breaker.git rw18-loop-breaker
    ```
 2. Add the plugin to your global `opencode.json(c)` (see Configuration below), then restart OpenCode Desktop. The GUI bundle is committed in `plugins/loop-breaker/dist/` — no build step or dependency install is required.
 3. Verify it is loaded by telling an agent to call the exact same simple tool 40 times and watch for the agent to start compacting after a few tool calls.
@@ -34,7 +34,7 @@ Add an entry under `plugins` in your global `opencode.json(c)` (typically `C:\Us
 {
   "plugins": [
     {
-      "package": "E:/Developments/Other Projects/anti-tool-repeat/plugins/loop-breaker",
+      "package": "C:/path/to/rw18-loop-breaker/plugins/loop-breaker",
       "options": {
         "repeatCount": 3,   // default; minimum 2 — how many times the pattern must repeat to count as a loop
         "maxUnit": 8,       // default; max pattern length in tool calls (1..8 recommended)
