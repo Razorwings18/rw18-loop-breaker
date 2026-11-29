@@ -61,7 +61,7 @@ export default Plugin.define({
         if (!ok) { pendingAgents.delete(key); return }
         try { await ctx.client.rpc(LoopBreaker).breakLoop({ sessionID, agent }) } finally { pendingAgents.delete(key) }
       } catch (error) {
-        console.warn("loop-breaker: dialog failed, showing toast fallback", error)
+        console.warn("rw18-loop-breaker: dialog failed, showing toast fallback", error)
         try {
           ctx.toast.show({
             title: ctx.t("toast.title"),
@@ -78,7 +78,7 @@ export default Plugin.define({
             ],
           })
         } catch (toastError) {
-          console.warn("loop-breaker: toast fallback failed", toastError)
+          console.warn("rw18-loop-breaker: toast fallback failed", toastError)
         }
       }
     }

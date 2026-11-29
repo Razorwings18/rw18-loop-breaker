@@ -54,7 +54,7 @@ function repeatsInSuffix(history: string[], unitSig: string, k: number): number 
 }
 
 export default Plugin.define({
-  id: "loop-breaker",
+  id: "rw18-loop-breaker",
   async setup(ctx) {
     const options = (ctx.options ?? {}) as Options
     const repeatCount = typeof options.repeatCount === "number" && options.repeatCount >= 2 ? options.repeatCount : 3
@@ -76,7 +76,7 @@ export default Plugin.define({
           isSubagent = !!info?.parentID
           parentID = info?.parentID ?? undefined
         } catch (error) {
-          console.warn(`loop-breaker: failed to inspect session ${sessionID}`, error)
+          console.warn(`rw18-loop-breaker: failed to inspect session ${sessionID}`, error)
         }
 
         // Queue the manual compaction, then interrupt with resume so the
@@ -85,12 +85,12 @@ export default Plugin.define({
         try {
           await ctx.session.compact({ sessionID })
         } catch (error) {
-          console.warn(`loop-breaker: compaction failed for session ${sessionID}`, error)
+          console.warn(`rw18-loop-breaker: compaction failed for session ${sessionID}`, error)
         }
         try {
           await ctx.session.interrupt({ sessionID, resume: true })
         } catch (error) {
-          console.warn(`loop-breaker: interrupt failed for session ${sessionID}`, error)
+          console.warn(`rw18-loop-breaker: interrupt failed for session ${sessionID}`, error)
         }
 
         await Promise.race([
@@ -115,7 +115,7 @@ export default Plugin.define({
             })
           }
         } catch (error) {
-          console.warn(`loop-breaker: interrupt message failed for session ${sessionID}`, error)
+          console.warn(`rw18-loop-breaker: interrupt message failed for session ${sessionID}`, error)
         }
 
         // Reset detection state for this agent so a fresh loop starting after the
@@ -174,16 +174,16 @@ export default Plugin.define({
 
         if (auto) {
           // Auto mode (default): break the loop immediately without prompting the user.
-          void doBreakLoop(event.sessionID, event.agent).catch((error) => console.warn("loop-breaker: auto breakLoop failed", error))
+          void doBreakLoop(event.sessionID, event.agent).catch((error) => console.warn("rw18-loop-breaker: auto breakLoop failed", error))
         } else {
           void registration.events
             .emit("loopDetected", { sessionID: event.sessionID, agent: event.agent, repeats, unit: unitEntries })
-            .catch((error) => console.warn("loop-breaker: failed to emit loopDetected", error))
+            .catch((error) => console.warn("rw18-loop-breaker: failed to emit loopDetected", error))
         }
         break
       }
       } catch (error) {
-        console.warn("loop-breaker: detection failed for session " + event.sessionID, error)
+        console.warn("rw18-loop-breaker: detection failed for session " + event.sessionID, error)
       }
     })
 

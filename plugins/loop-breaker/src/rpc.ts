@@ -6,7 +6,7 @@ export interface LoopUnitEntry {
 }
 
 export const LoopBreaker = Rpc.define({
-  id: "loop-breaker",
+  id: "rw18-loop-breaker",
   methods: {
     breakLoop: {
       input: {
