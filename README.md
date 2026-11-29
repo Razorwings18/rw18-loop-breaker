@@ -25,14 +25,8 @@ Requires **OpenCode v2 Desktop App** (v2 only — this plugin targets the OpenCo
    ```bash
    git clone <your-repo-url> anti-tool-repeat
    ```
-2. Install dependencies and build the GUI bundle (requires Node/npm or Bun):
-   ```bash
-   cd plugins/loop-breaker
-   npm install
-   npm run build    # or: bunx vite build
-   ```
-3. Add the plugin to your global `opencode.json(c)` (see Configuration below), then restart OpenCode Desktop. The server entry loads automatically from the directory; rebuild the GUI bundle after changing the GUI code (`vite build --watch`).
-4. Verify it is loaded by starting a session and watching for `rw18-loop-breaker: ...` warnings in the console — absence of errors means the plugin registered cleanly.
+2. Add the plugin to your global `opencode.json(c)` (see Configuration below), then restart OpenCode Desktop. The server entry loads automatically from the directory and the GUI bundle is committed in `plugins/loop-breaker/dist/` - no build step or dependency install is required.
+3. Verify it is loaded by starting a session and watching for `rw18-loop-breaker: ...` warnings in the console — absence of errors means the plugin registered cleanly.
 
 > Note: plugins load from TS source at startup and do not hot-reload. After any change to `src/index.ts` or `src/rpc.ts`, restart OpenCode Desktop. After any change to `src/gui.tsx` or `src/rpc.ts`, also rebuild the GUI bundle (the RPC id is embedded in the compiled JS).
 
@@ -73,7 +67,7 @@ Important JSONC notes:
 
 ## Build
 
-Requires Node/npm or Bun (the GUI bundle is prebuilt CommonJS; do not commit `dist/` or `node_modules/`).
+Optional - development only. The GUI bundle ships prebuilt in `plugins/loop-breaker/dist/` and is committed to this repository, so visitors never need Node/npm or Bun. To rebuild after changing the GUI code (`src/gui.tsx` or `src/rpc.ts`):
 
 ```bash
 cd plugins/loop-breaker
@@ -84,6 +78,6 @@ npm run build   # or: bunx vite build
 ## Notes / limitations
 
 - Detection is per `(sessionID, agent)` and is in-memory only; it resets on restart.
-- The GUI bundle cannot be committed without a toolchain in this environment; run `vite build` once you have Node or Bun available.
+- The GUI bundle is committed in `plugins/loop-breaker/dist/` - do not delete it, otherwise the dialog will not appear. Rebuild only when changing the GUI code (requires Node/npm or Bun).
 - Compaction may already be running or already delivered by the agent; the interrupt message is sent after `session.wait` (or a 30s timeout) regardless.
 - A loop notification is emitted at most once per unique pattern suffix per session+agent; a changed pattern re-triggers the dialog.
