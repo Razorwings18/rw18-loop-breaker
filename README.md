@@ -6,7 +6,7 @@ Short description: `rw18-loop-breaker` is an OpenCode v2 Desktop App plugin (Ope
 
 ## How it works
 
-In short, this plugin watches what your agents do and intervenes when they get stuck repeating themselves:
+In short, this plugin watches the tool calls your agents make and intervenes when they get stuck repeating the same ones:
 
 - It monitors each agent and subagent individually, tracking their recent tool calls separately.
 - When the same pattern of tool calls repeats at least `repeatCount` times in a row (default 3), it counts as a loop.
